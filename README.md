@@ -39,7 +39,7 @@ O kit tem duas partes:
 
 ## 🎁 Jogar online
 
-👉 **https://thiagop2.github.io/bingo-natalino/**
+👉 **https://thiagop2.github.io/bingoNatalino/**
 
 Abra no celular ou no computador, sem instalar nem baixar nada. Dica: deixe o aparelho do locutor ligado em uma caixa de som para a música e o sininho se ouvirem na sala.
 
