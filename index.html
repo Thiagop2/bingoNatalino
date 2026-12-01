@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bingo Natalino</title>
+<style>
+:root{
+  --green:#0b3b2c; --green2:#072a1f; --cream:#fff6e5; --ink:#0f3d2e; --muted:#a9c4b7;
+  --gold:#f2c94c; --red:#c8312f; --red2:#9e2220;
+  color-scheme:dark; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background-color:var(--green2);
+  background-image:radial-gradient(900px 500px at 50% -5%,#17694f 0%,transparent 65%),linear-gradient(180deg,var(--green),var(--green2));
+  background-attachment:fixed}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:18px 16px 56px;text-align:center}
+.trees{font-size:1.5rem;letter-spacing:.5em}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2.2rem,10vw,3.4rem);margin:4px 0 2px;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sub{color:var(--muted);margin:0 0 6px}
+.stage{margin-top:78px;background:linear-gradient(180deg,#fffaf0,var(--cream));color:var(--ink);border:4px solid var(--gold);border-radius:28px;padding:0 16px 26px;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 0 0 5px rgba(200,49,47,.1)}
+.ball{width:clamp(112px,34vw,152px);aspect-ratio:1;margin:-60px auto 12px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#ff8a7d 0,var(--red) 45%,var(--red2) 100%);
+  border:5px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 20px rgba(0,0,0,.4)}
+.letter{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(3.4rem,17vw,5.2rem);color:var(--cream);line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.label{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#5f7a6e}
+.word{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(2.1rem,10vw,3.4rem);line-height:1.1;margin-top:6px;min-height:1.2em;word-break:break-word}
+.pop{animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.7);opacity:.3}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.stage.rolling .ball{animation:wob .22s linear infinite}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.progress{height:10px;background:rgba(255,255,255,.15);border-radius:999px;margin:22px 0 6px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffe38a);transition:width .4s}
+.count{color:var(--muted);font-size:.9rem;margin-bottom:16px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;color:var(--cream)}
+#draw{flex:1 1 100%;font-size:1.25rem;padding:18px;background:linear-gradient(180deg,#e2463f,var(--red));border:3px solid var(--gold);box-shadow:0 6px 0 #6e1514,0 12px 20px rgba(0,0,0,.35)}
+#draw:active{transform:translateY(4px);box-shadow:0 2px 0 #6e1514}
+#draw:disabled{opacity:.55;cursor:default}
+#undo,#reset,.musicbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);padding:11px 18px;font-size:.92rem}
+#reset.confirm{background:var(--red);border-color:var(--gold)}
+h2{font-size:.9rem;margin:28px 0 12px;color:var(--gold);text-transform:uppercase;letter-spacing:.14em}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:start}
+.colh{background:var(--gold);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.3rem;border-radius:10px;padding:4px 0;margin-bottom:6px}
+.cell{background:var(--cream);color:var(--ink);border-radius:8px;padding:6px 3px;font-size:.7rem;font-weight:700;margin-bottom:5px;line-height:1.15;word-break:break-word}
+.cell.new{background:var(--red);color:var(--cream);box-shadow:0 0 0 2px var(--gold)}
+@media(min-width:520px){.cell{font-size:.82rem}}
+.tools{margin:26px 0 14px}
+.rules{text-align:left;background:rgba(255,255,255,.08);border:2px solid var(--gold);border-radius:18px;padding:4px 18px}
+.rules summary{font-weight:700;font-size:1.05rem;cursor:pointer;padding:12px 0;text-align:center;color:var(--gold);list-style:none}
+.rules summary::-webkit-details-marker{display:none}
+.rules ol,.rules ul{padding-left:22px;margin:6px 0 12px;line-height:1.55}
+.rules li{margin-bottom:8px}
+.rules h3{font-size:.9rem;margin:14px 0 4px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.layout{display:flex;flex-direction:column;gap:6px}
+.side{text-align:left;margin-top:8px}
+.side h2{margin-top:22px;text-align:center}
+.sidehint{color:var(--muted);font-size:.88rem;text-align:center;margin:-4px 0 14px}
+.rd{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:16px;padding:12px;margin-bottom:10px}
+.rd.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,201,76,.25)}
+.rd.won{background:rgba(46,158,91,.2);border-color:#2e9e5b}
+.rd.won .rn{opacity:.85}
+.mini{display:grid;grid-template-columns:repeat(5,12px);gap:2px;flex:none}
+.mini i{width:12px;height:12px;border-radius:3px;background:rgba(255,255,255,.16)}
+.mini i.on{background:var(--gold)}
+.mini i.alt{background:rgba(242,201,76,.4)}
+.mini i.c{box-shadow:inset 0 0 0 2px var(--red)}
+.info{flex:1;min-width:0}
+.rn{font-weight:700}
+.rdsc{font-size:.82rem;color:var(--muted);margin:2px 0 8px}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);font-size:.68rem;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#2e9e5b;cursor:pointer}
+.who{margin-top:8px;width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);color:var(--cream);border-radius:10px;padding:8px 10px;font:inherit;font-size:.85rem}
+.alldone{text-align:center;font-weight:700;color:var(--gold);margin:8px 0}
+.side .musicbtn{display:block;margin:12px auto 0}
+@media(min-width:1000px){
+  main{max-width:1060px}
+  .layout{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:32px;justify-content:center;align-items:start}
+  .side{position:sticky;top:16px;margin-top:78px}
+  .side h2{margin-top:0}
+}
+@media (prefers-reduced-motion: reduce){#snow{display:none}.pop,.stage.rolling .ball{animation:none}}
+.ball{flex-direction:column}
+.letter{font-size:clamp(2.6rem,13vw,3.9rem)}
+.num{font-weight:700;font-size:clamp(1.2rem,5vw,1.7rem);color:var(--gold);line-height:1;margin-top:2px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.cell b{display:block;font-size:.68rem;color:var(--red)}
+.cell.new b{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+  <div class="trees" aria-hidden="true">🎄 ✨ 🎁</div>
+  <h1>Bingo Natalino</h1>
+  <p class="sub">Toque no botão para sortear a próxima palavra.</p>
+
+  <div class="layout"><div class="col-main">
+
+  <section class="stage" id="stage" aria-live="polite">
+    <div class="ball" id="ball"><span class="letter" id="letter">🎄</span><span class="num" id="num"></span></div>
+    <div class="label" id="label">Bingo natalino</div>
+    <div class="word" id="word">Vamos começar!</div>
+  </section>
+
+  <div class="progress"><div id="bar"></div></div>
+  <div class="count" id="count"></div>
+
+  <div class="btns">
+    <button id="draw">Sortear próxima palavra</button>
+    <button id="undo">Desfazer última</button>
+    <button id="reset">Reiniciar</button>
+  </div>
+
+  <h2>Quadro do sorteio</h2>
+  <div class="board" id="board"></div>
+
+  <div class="tools"><button id="music" class="musicbtn">🎵 Música de Natal ligada</button></div>
+
+  <details class="rules">
+    <summary>📖 Como jogar (passo a passo)</summary>
+    <h3>Passo a passo</h3>
+    <ol>
+      <li>Cada pessoa recebe uma cartela. As colunas são <b>B, I, N, G, O</b>.</li>
+      <li><b>A estrela no meio da cartela é grátis:</b> esse quadrado já vale como marcado desde o início e ajuda a completar a linha, a coluna e as diagonais do meio, além da cartela cheia.</li>
+      <li>O locutor toca em <b>Sortear próxima palavra</b> e anuncia a letra e a palavra, por exemplo: “B-2, Rena!”.</li>
+      <li>Quem tiver a palavra (ou o número) na coluna daquela letra marca na cartela, com grão de milho, tampinha ou caneta.</li>
+      <li>Quem completar o desenho da rodada primeiro grita <b>BINGO!</b></li>
+      <li>O locutor confere a cartela com o quadro do sorteio aqui embaixo. Se estiver tudo certo, o prêmio é entregue.</li>
+      <li>Para a próxima rodada, toque em <b>Reiniciar</b> e limpe as cartelas.</li>
+    </ol>
+    <h3>Rodadas sugeridas</h3>
+    <ol>
+      <li>Uma linha completa (horizontal)</li>
+      <li>Uma coluna completa (vertical)</li>
+      <li>Uma diagonal</li>
+      <li>Os quatro cantos</li>
+      <li>Cartela cheia (prêmio maior)</li>
+    </ol>
+    <h3>Regras da casa</h3>
+    <ul>
+      <li><b>Empate:</b> quem gritou ao mesmo tempo decide no par ou ímpar ou no pedra, papel e tesoura.</li>
+      <li><b>Bingo falso:</b> se a cartela não conferir, a pessoa fica fora daquela rodada e o jogo continua.</li>
+      <li><b>Errou o sorteio:</b> se tocar sem querer, use <b>Desfazer última</b>.</li>
+    </ul>
+  </details>
+  </div>
+
+  <aside class="side" aria-label="Combinações válidas">
+    <h2>Combinações válidas</h2>
+    <p class="sidehint">Marque cada rodada quando alguém ganhar.</p>
+    <div id="rounds"></div>
+    <button id="clearRounds" class="musicbtn">Limpar marcações</button>
+  </aside>
+  </div>
+</main>
+
+<script>
+const WORDS = ["Papai Noel","Rena","Trenó","Presente","Panetone","Pinheiro","Pisca-pisca","Estrela","Sino","Meia natalina","Guirlanda","Boneco de neve","Gorro","Bengala doce","Anjo","Vela","Mamãe Noel","Rabanada","Peru","Bola de Natal","Biscoito de gengibre","Neve","Lareira","Duende","Ceia","Presépio","Cartão de Natal","Castanha","Chocotone","Luzinhas","Tender","Nozes","Amigo secreto","Papel de presente","Pinha","Cesta natalina","Feliz Natal","Estrela-guia","Chaminé","Visco"];
+const KEY = "bingo-natalino-sorteadas-v3";
+const GROUPS = {
+  B:["Papai Noel","Rena","Trenó","Presente","Panetone","Pinheiro","Pisca-pisca","Estrela"],
+  I:["Sino","Meia natalina","Guirlanda","Boneco de neve","Gorro","Bengala doce","Anjo","Vela"],
+  N:["Mamãe Noel","Rabanada","Peru","Bola de Natal","Biscoito de gengibre","Neve","Lareira","Duende"],
+  G:["Ceia","Presépio","Cartão de Natal","Castanha","Chocotone","Luzinhas","Tender","Nozes"],
+  O:["Amigo secreto","Papel de presente","Pinha","Cesta natalina","Feliz Natal","Estrela-guia","Chaminé","Visco"]
+};
+const letterOf = w => Object.keys(GROUPS).find(k => GROUPS[k].includes(w)) || "";
+const NUM = {}; let _n = 1;
+"BINGO".split("").forEach(L => GROUPS[L].forEach(w => { NUM[w] = _n++; }));
+let drawn = [];
+try { const s = JSON.parse(localStorage.getItem(KEY) || "[]"); if (Array.isArray(s)) drawn = s.filter(w => WORDS.includes(w)); } catch(e) {}
+
+const $ = id => document.getElementById(id);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(drawn)); } catch(e) {} };
+
+function render(animate){
+  const last = drawn[drawn.length-1];
+  const w = $("word");
+  w.textContent = last || "Vamos começar!";
+  $("letter").textContent = last ? letterOf(last) : "🎄";
+  $("num").textContent = last ? NUM[last] : "";
+  $("label").textContent = last ? "Palavra sorteada" : "Bingo natalino";
+  if (animate){ [w, $("ball")].forEach(e => { e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); }); }
+  $("count").textContent = drawn.length + " de " + WORDS.length + " sorteadas";
+  $("bar").style.width = (drawn.length / WORDS.length * 100) + "%";
+  const board = $("board"); board.innerHTML = "";
+  "BINGO".split("").forEach(L => {
+    const col = document.createElement("div");
+    const h = document.createElement("div"); h.className = "colh"; h.textContent = L; col.appendChild(h);
+    drawn.filter(t => letterOf(t) === L).sort((a, b) => NUM[a] - NUM[b]).forEach(t => {
+      const c = document.createElement("div");
+      c.className = "cell" + (t === last ? " new" : ""); c.innerHTML = "<b>" + NUM[t] + "</b>" + t; col.appendChild(c);
+    });
+    board.appendChild(col);
+  });
+  const done = drawn.length === WORDS.length;
+  $("draw").disabled = done;
+  $("draw").textContent = done ? "Todas as palavras saíram!" : "Sortear próxima palavra";
+  $("undo").disabled = !drawn.length;
+}
+
+let ctx, rolling = false;
+function audio(){
+  try{ if(!ctx) ctx = new (window.AudioContext||window.webkitAudioContext)(); if(ctx.state === "suspended") ctx.resume(); }catch(e){}
+  return ctx;
+}
+function tone(freq, start, dur, type, vol){
+  const c = audio(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+const tick = () => tone(900, 0, 0.05, "square", 0.05);
+const chime = () => [784, 988, 1175, 1568].forEach((f,i) => tone(f, i*0.12, 0.9, "sine", 0.18));
+
+/* Música de fundo em loop: Jingle Bells e We Wish You a Merry Christmas (domínio público) */
+const NOTE = {C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,"F#4":369.99};
+const SONGS = [
+  {beat:0.36, notes:"E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 G4:1 G4:1 F4:1 D4:1 C4:4 R:1".split(" ")},
+  {beat:0.42, notes:"D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3 R:1".split(" ")}
+];
+let musicOn = false, musicGain, mNext = 0, mSong = 0, mIdx = 0, mTimer, musicAuto = true;
+function mnote(f, t, dur){
+  const o = ctx.createOscillator(), g = ctx.createGain(), len = Math.max(dur*1.6, 0.4);
+  o.type = "triangle"; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(0.14, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + len + 0.05);
+}
+function mSchedule(){
+  if (!musicOn || !ctx) return;
+  while (mNext < ctx.currentTime + 0.6){
+    const s = SONGS[mSong], p = s.notes[mIdx].split(":"), dur = parseFloat(p[1]) * s.beat;
+    if (p[0] !== "R") mnote(NOTE[p[0]], mNext, dur);
+    mNext += dur; mIdx++;
+    if (mIdx >= s.notes.length){ mIdx = 0; mSong = (mSong + 1) % SONGS.length; }
+  }
+}
+function startMusic(){
+  const c = audio(); if (!c) return;
+  if (!musicGain){ musicGain = c.createGain(); musicGain.connect(c.destination); }
+  musicGain.gain.cancelScheduledValues(c.currentTime);
+  musicGain.gain.setValueAtTime(0.5, c.currentTime);
+  musicOn = true; mNext = c.currentTime + 0.1; mIdx = 0;
+  clearInterval(mTimer); mTimer = setInterval(mSchedule, 150); mSchedule();
+  $("music").textContent = "🎵 Música de Natal ligada";
+}
+function stopMusic(){
+  musicOn = false; clearInterval(mTimer);
+  if (musicGain && ctx) musicGain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+  $("music").textContent = "🔇 Música desligada (toque para ligar)";
+}
+function duck(on){
+  if (musicOn && musicGain && ctx) musicGain.gain.setTargetAtTime(on ? 0.15 : 0.5, ctx.currentTime, 0.1);
+}
+$("music").onclick = () => { musicAuto = false; musicOn ? stopMusic() : startMusic(); };
+document.addEventListener("pointerdown", function first(e){
+  if (e.target.closest && e.target.closest("#music")) return;
+  document.removeEventListener("pointerdown", first);
+  if (musicAuto && !musicOn) startMusic();
+});
+
+$("draw").onclick = () => {
+  if (rolling) return;
+  const left = WORDS.filter(w => !drawn.includes(w));
+  if (!left.length) return;
+  const pick = left[Math.floor(Math.random()*left.length)];
+  rolling = true; audio(); duck(true); $("stage").classList.add("rolling");
+  $("draw").disabled = true; $("undo").disabled = true;
+  $("label").textContent = "Sorteando...";
+  const w = $("word"); w.classList.remove("pop");
+  const steps = 16; let i = 0;
+  const step = () => {
+    if (i >= steps){ rolling = false; $("stage").classList.remove("rolling"); drawn.push(pick); save(); render(true); chime(); setTimeout(() => duck(false), 1800); return; }
+    const rw = WORDS[Math.floor(Math.random()*WORDS.length)];
+    w.textContent = rw; $("letter").textContent = letterOf(rw); $("num").textContent = NUM[rw];
+    tick(); i++;
+    setTimeout(step, 70 + i*i*0.6);
+  };
+  step();
+};
+$("undo").onclick = () => { if (rolling) return; drawn.pop(); save(); render(false); };
+
+let timer;
+$("reset").onclick = () => {
+  if (rolling) return;
+  const b = $("reset");
+  if (b.classList.contains("confirm")){
+    drawn = []; save(); render(false);
+    b.classList.remove("confirm"); b.textContent = "Reiniciar"; clearTimeout(timer);
+  } else {
+    b.classList.add("confirm"); b.textContent = "Toque de novo para confirmar";
+    timer = setTimeout(() => { b.classList.remove("confirm"); b.textContent = "Reiniciar"; }, 3000);
+  }
+};
+const PATTERNS = [
+  {id:"linha", nome:"Linha completa", desc:"Qualquer uma das 5 linhas na horizontal", on:[10,11,12,13,14]},
+  {id:"coluna", nome:"Coluna completa", desc:"Qualquer uma das 5 colunas na vertical", on:[2,7,12,17,22]},
+  {id:"diagonal", nome:"Diagonal", desc:"Qualquer uma das 2 diagonais", on:[0,6,12,18,24], alt:[4,8,16,20]},
+  {id:"cantos", nome:"Quatro cantos", desc:"Os 4 cantos da cartela", on:[0,4,20,24]},
+  {id:"cheia", nome:"Cartela cheia", desc:"Todas as 25 casas marcadas", on:Array.from({length:25}, (_, k) => k)}
+];
+const RKEY = "bingo-natalino-rodadas";
+let won = {};
+try { const r = JSON.parse(localStorage.getItem(RKEY) || "{}"); if (r && typeof r === "object") won = r; } catch(e) {}
+const saveWon = () => { try { localStorage.setItem(RKEY, JSON.stringify(won)); } catch(e) {} };
+
+function renderRounds(){
+  const box = $("rounds"); box.innerHTML = "";
+  const cur = PATTERNS.findIndex(p => !(won[p.id] && won[p.id].won));
+  PATTERNS.forEach((p, i) => {
+    const st = won[p.id] || {}, isWon = !!st.won;
+    const card = document.createElement("div");
+    card.className = "rd" + (isWon ? " won" : "") + (i === cur ? " cur" : "");
+    const mini = document.createElement("div"); mini.className = "mini";
+    for (let k = 0; k < 25; k++){
+      const c = document.createElement("i");
+      if (p.on.includes(k)) c.className = "on"; else if (p.alt && p.alt.includes(k)) c.className = "alt";
+      if (k === 12) c.classList.add("c");
+      mini.appendChild(c);
+    }
+    const info = document.createElement("div"); info.className = "info";
+    const rn = document.createElement("div"); rn.className = "rn"; rn.textContent = (i + 1) + ". " + p.nome;
+    if (i === cur){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "rodada atual"; rn.appendChild(t); }
+    const d = document.createElement("div"); d.className = "rdsc"; d.textContent = p.desc;
+    const lab = document.createElement("label"); lab.className = "chk";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = isWon;
+    cb.onchange = () => { won[p.id] = {won: cb.checked, by: (won[p.id] && won[p.id].by) || ""}; saveWon(); renderRounds(); };
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(isWon ? "Já foi ganha ✓" : "Marcar como ganha"));
+    info.append(rn, d, lab);
+    if (isWon){
+      const w = document.createElement("input"); w.className = "who"; w.placeholder = "Quem ganhou? (opcional)"; w.maxLength = 40; w.value = st.by || "";
+      w.onchange = () => { won[p.id].by = w.value; saveWon(); };
+      info.appendChild(w);
+    }
+    card.append(mini, info); box.appendChild(card);
+  });
+  if (cur === -1){ const m = document.createElement("div"); m.className = "alldone"; m.textContent = "🎉 Todas as rodadas já foram ganhas!"; box.appendChild(m); }
+}
+let rt;
+$("clearRounds").onclick = () => {
+  const b = $("clearRounds");
+  if (b.dataset.c){ won = {}; saveWon(); renderRounds(); delete b.dataset.c; b.textContent = "Limpar marcações"; clearTimeout(rt); }
+  else { b.dataset.c = "1"; b.textContent = "Toque de novo para confirmar"; rt = setTimeout(() => { delete b.dataset.c; b.textContent = "Limpar marcações"; }, 3000); }
+};
+renderRounds();
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  const sn = $("snow");
+  for (let k = 0; k < 28; k++){
+    const f = document.createElement("i"), z = 3 + Math.random()*5;
+    f.style.left = Math.random()*100 + "%"; f.style.width = f.style.height = z + "px";
+    f.style.opacity = 0.3 + Math.random()*0.5;
+    f.style.animationDuration = (8 + Math.random()*10) + "s"; f.style.animationDelay = (-Math.random()*14) + "s";
+    sn.appendChild(f);
+  }
+}
+render(false);
+</script>
+</body>
+</html>
