@@ -7,7 +7,7 @@ Sorteador digital com música e suspense + 24 cartelas prontas para imprimir
 
 <br>
 
-[![Jogar online](https://img.shields.io/badge/🎁_JOGAR_ONLINE-c8312f?style=for-the-badge)](https://thiagop2.github.io/bingo-natalino/)
+[![Jogar online](https://img.shields.io/badge/🎁_JOGAR_ONLINE-c8312f?style=for-the-badge)](https://thiagop2.github.io/bingoNatalino/)
 [![Cartelas em PDF](https://img.shields.io/badge/📄_CARTELAS_PDF-2e9e5b?style=for-the-badge)](./cartelas-bingo-natalino.pdf)
 
 ![HTML5](https://img.shields.io/badge/HTML5-e34f26?style=flat-square&logo=html5&logoColor=white)
